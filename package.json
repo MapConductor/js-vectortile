@@ -1,0 +1,46 @@
+{
+  "name": "@mapconductor/js-vectortile",
+  "version": "0.6.0",
+  "description": "Framework-independent half of MapConductor vectortile: the vector-style rasteriser, the Rust renderer (vendor/) and what VectorTileLayer needs (shared by react-vectortile and vue-vectortile)",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./worker": "./vendor/vectortile/dist/worker.js"
+  },
+  "files": [
+    "dist",
+    "vendor",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prebuild": "node scripts/fetch-vector-assets.mjs",
+    "build": "tsup",
+    "predev": "node scripts/fetch-vector-assets.mjs",
+    "dev": "tsup --watch",
+    "clean": "rm -rf dist",
+    "test": "echo 'covered by the harness in mapconductor-vectortile'"
+  },
+  "keywords": [
+    "maps",
+    "vector-tiles",
+    "maplibre",
+    "typescript"
+  ],
+  "author": "MapConductor",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@mapconductor/js-sdk-core": "^0.5.0",
+    "@mapconductor/js-vectorstyle": "^0.5.0"
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  },
+  "type": "module"
+}
