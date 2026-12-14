@@ -161,7 +161,8 @@ export async function serveGeoPackages(
             renderTile: (request, signal) => tiles.getTile(request.z, request.x, request.y, { layers: served, signal }),
         };
         const count = routes.get(routeId) ?? 0;
-        if (count === 0) tileServer.register(routeId, provider);
+        // Vector tiles for the renderer, not pictures: a failed tile must stay a failure.
+        if (count === 0) tileServer.register(routeId, provider, { content: 'data' });
         routes.set(routeId, count + 1);
         releases.push(() => {
             const left = (routes.get(routeId) ?? 1) - 1;

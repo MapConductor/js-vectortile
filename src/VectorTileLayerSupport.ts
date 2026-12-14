@@ -96,7 +96,8 @@ export async function servePMTiles(
                 (await sources.servedTile(token, request.z, request.x, request.y, signal)) ?? new Uint8Array(0),
         };
         const count = pmtilesRoutes.get(routeId) ?? 0;
-        if (count === 0) tileServer.register(routeId, provider);
+        // Data for the renderer, not pictures: a failed tile must stay a failure.
+        if (count === 0) tileServer.register(routeId, provider, { content: 'data' });
         pmtilesRoutes.set(routeId, count + 1);
         releases.push(() => {
             const left = (pmtilesRoutes.get(routeId) ?? 1) - 1;
