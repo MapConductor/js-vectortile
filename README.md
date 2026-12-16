@@ -9,8 +9,10 @@ The framework-independent half of MapConductor's vector tile support:
   `predev` run it; the SHA-256 is checked). It is shipped next to `dist/` unbundled, because it
   finds its worker and wasm relative to its own files. `@mapconductor/js-vectortile/worker` is
   that worker.
-- What a `VectorTileLayer` needs besides the UI: `servePMTiles`, `styleAttributions`,
-  `styleText`, `devicePixelRatioClamped`, `HANDOVER_MS`, `PMTILES_RELEASE_MS`.
+- What a `VectorTileLayer` needs besides the UI: `servePMTiles`, `serveGeoPackages`,
+  `styleAttributions`, `styleText`, `devicePixelRatioClamped`, `HANDOVER_MS`, `PMTILES_RELEASE_MS`.
+  `serveGeoPackages` turns a `geopackage://` source into tiles on the local tile server, cut from
+  the file's feature tables by `GeoPackageVectorTiles` (`@mapconductor/js-sdk-core`).
 
 UI bindings add only the `VectorTileLayer` component: `@mapconductor/vue-vectortile`, and
 `react-vectortile` later. Moved out of react-vectortile without behaviour changes

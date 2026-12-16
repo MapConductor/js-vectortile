@@ -35,7 +35,7 @@
   "author": "MapConductor",
   "license": "Apache-2.0",
   "dependencies": {
-    "@mapconductor/js-sdk-core": "^0.5.0",
+    "@mapconductor/js-sdk-core": "^0.5.1",
     "@mapconductor/js-vectorstyle": "^0.5.0"
   },
   "devDependencies": {

@@ -87,5 +87,38 @@ declare function servePMTiles(style: string | object, headers: Record<string, st
 /** Device pixels per CSS pixel, clamped to something sane. */
 declare function devicePixelRatioClamped(): number;
 
-export { HANDOVER_MS, PMTILES_RELEASE_MS, VectorTileRasteriser, devicePixelRatioClamped, servePMTiles, styleAttributions, styleText };
+/** What a style names a GeoPackage's feature tables with. */
+declare const GEOPACKAGE_SCHEME = "geopackage://";
+/** Whether `style` may name a GeoPackage; cheap, and may say yes wrongly. */
+declare function styleMayNameGeoPackage(style: string | object): boolean;
+/**
+ * `style` with the feature tables of its GeoPackage sources served as vector
+ * tiles from the local tile server.
+ *
+ * A source names a GeoPackage the way a PMTiles archive is named:
+ *
+ * ```json
+ * "sources": { "gpkg": { "type": "vector", "url": "geopackage://https://example.com/data.gpkg" } }
+ * ```
+ *
+ * and every feature table is a source layer, named after the table. Nothing
+ * reads that scheme -- neither the renderer here nor a map that draws a style
+ * itself -- so each such source becomes a tile template on the local tile
+ * server, answered by cutting the tables into MVT as tiles are asked for
+ * ({@link GeoPackageVectorTiles}). Only the tables the style's layers draw are
+ * read. The source's zoom range and bounds are filled in from the tables
+ * unless the style sets them.
+ *
+ * The route is named after the file, the tables drawn and the file's change
+ * counter, so a cached tile is never served for a file that has since been
+ * written.
+ *
+ * @param releases each route registered is handed back as a function that
+ *   takes it down; the caller runs them when the style is no longer shown
+ * @param report told of tables the style draws that cannot be shown
+ * @throws when a GeoPackage cannot be opened, or the page has no local tile server
+ */
+declare function serveGeoPackages(style: string | object, headers: Record<string, string> | undefined, tileServer: LocalTileServer, releases: (() => void)[], report?: (messages: string[]) => void): Promise<string | object>;
+
+export { GEOPACKAGE_SCHEME, HANDOVER_MS, PMTILES_RELEASE_MS, VectorTileRasteriser, devicePixelRatioClamped, serveGeoPackages, servePMTiles, styleAttributions, styleMayNameGeoPackage, styleText };
 export type { VectorTileRasteriserOptions };
