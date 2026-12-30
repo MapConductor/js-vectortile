@@ -119,6 +119,33 @@ declare function styleMayNameGeoPackage(style: string | object): boolean;
  * @throws when a GeoPackage cannot be opened, or the page has no local tile server
  */
 declare function serveGeoPackages(style: string | object, headers: Record<string, string> | undefined, tileServer: LocalTileServer, releases: (() => void)[], report?: (messages: string[]) => void): Promise<string | object>;
+/**
+ * A feature of a vector tile layer that a click hit: the source layer (for a
+ * GeoPackage, the feature table) it is in, its id and its attributes.
+ *
+ * android-vectortile's and ios-vectortile's `VectorTileFeature` are the same.
+ */
+interface VectorTileFeature {
+    readonly sourceLayer: string;
+    readonly id: number | string | null;
+    readonly properties: Readonly<Record<string, unknown>>;
+}
+/** How near, in screen pixels, a click has to be to a line or a point to hit it. */
+declare const VECTOR_TILE_CLICK_TOLERANCE_PX = 8;
+/**
+ * The feature a click at a point hits among the `geopackage://` sources of
+ * `style`: the style's layers from the top (the last drawn) down, each
+ * feature table once, a layer with `visibility: none` skipped; in a table, the
+ * last row hit (drawn on top). Null when nothing is hit.
+ *
+ * Only the R-tree nodes and rows near the point are read, from the same opened
+ * file the tiles are cut from. Other sources (PMTiles, tile URLs) have no
+ * features to read here and are passed over.
+ *
+ * @param style the style as {@link serveGeoPackages} takes it: a URL, its text or the object
+ * @param zoom the camera's zoom
+ */
+declare function geoPackageFeatureAt(style: string | object, headers: Record<string, string> | undefined, longitude: number, latitude: number, zoom: number, tolerancePx?: number, signal?: AbortSignal): Promise<VectorTileFeature | null>;
 
-export { GEOPACKAGE_SCHEME, HANDOVER_MS, PMTILES_RELEASE_MS, VectorTileRasteriser, devicePixelRatioClamped, serveGeoPackages, servePMTiles, styleAttributions, styleMayNameGeoPackage, styleText };
-export type { VectorTileRasteriserOptions };
+export { GEOPACKAGE_SCHEME, HANDOVER_MS, PMTILES_RELEASE_MS, VECTOR_TILE_CLICK_TOLERANCE_PX, VectorTileRasteriser, devicePixelRatioClamped, geoPackageFeatureAt, serveGeoPackages, servePMTiles, styleAttributions, styleMayNameGeoPackage, styleText };
+export type { VectorTileFeature, VectorTileRasteriserOptions };

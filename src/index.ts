@@ -9,6 +9,13 @@ export {
     styleAttributions,
     styleText,
 } from './VectorTileLayerSupport';
-export { GEOPACKAGE_SCHEME, serveGeoPackages, styleMayNameGeoPackage } from './GeoPackageSources';
+export {
+    GEOPACKAGE_SCHEME,
+    VECTOR_TILE_CLICK_TOLERANCE_PX,
+    geoPackageFeatureAt,
+    serveGeoPackages,
+    styleMayNameGeoPackage,
+} from './GeoPackageSources';
+export type { VectorTileFeature } from './GeoPackageSources';
 // The Rust renderer (vendor/, fetched by scripts/fetch-vector-assets.mjs).
 export { PMTilesSources, VectorTileProvider } from '../vendor/vectortile/dist/index.js';
