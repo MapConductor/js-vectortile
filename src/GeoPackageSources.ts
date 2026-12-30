@@ -1,3 +1,4 @@
+import { styleText } from './VectorTileLayerSupport';
 import {
     GeoPackage,
     GeoPackageVectorTiles,
@@ -77,6 +78,7 @@ function token(text: string): string {
 interface StyleLayer {
     source?: unknown;
     'source-layer'?: unknown;
+    layout?: { visibility?: unknown };
 }
 
 interface StyleDocument {
@@ -200,4 +202,65 @@ function origin(): string {
 /** What a relative GeoPackage location is resolved against. */
 function pageUrl(): string {
     return globalThis.location?.href ?? 'http://localhost/';
+}
+
+/**
+ * A feature of a vector tile layer that a click hit: the source layer (for a
+ * GeoPackage, the feature table) it is in, its id and its attributes.
+ *
+ * android-vectortile's and ios-vectortile's `VectorTileFeature` are the same.
+ */
+export interface VectorTileFeature {
+    readonly sourceLayer: string;
+    readonly id: number | string | null;
+    readonly properties: Readonly<Record<string, unknown>>;
+}
+
+/** How near, in screen pixels, a click has to be to a line or a point to hit it. */
+export const VECTOR_TILE_CLICK_TOLERANCE_PX = 8;
+
+/**
+ * The feature a click at a point hits among the `geopackage://` sources of
+ * `style`: the style's layers from the top (the last drawn) down, each
+ * feature table once, a layer with `visibility: none` skipped; in a table, the
+ * last row hit (drawn on top). Null when nothing is hit.
+ *
+ * Only the R-tree nodes and rows near the point are read, from the same opened
+ * file the tiles are cut from. Other sources (PMTiles, tile URLs) have no
+ * features to read here and are passed over.
+ *
+ * @param style the style as {@link serveGeoPackages} takes it: a URL, its text or the object
+ * @param zoom the camera's zoom
+ */
+export async function geoPackageFeatureAt(
+    style: string | object,
+    headers: Record<string, string> | undefined,
+    longitude: number,
+    latitude: number,
+    zoom: number,
+    tolerancePx: number = VECTOR_TILE_CLICK_TOLERANCE_PX,
+    signal?: AbortSignal,
+): Promise<VectorTileFeature | null> {
+    const document = (typeof style === 'string' ? JSON.parse(await styleText(style)) : style) as StyleDocument;
+    const sources = document.sources ?? {};
+    const seen = new Set<string>();
+    for (const layer of [...(document.layers ?? [])].reverse()) {
+        const name = layer.source;
+        const table = layer['source-layer'];
+        if (typeof name !== 'string' || typeof table !== 'string') continue;
+        if (layer.layout?.visibility === 'none') continue;
+        const url = sources[name]?.url;
+        if (sources[name]?.type !== 'vector' || typeof url !== 'string' || !url.startsWith(GEOPACKAGE_SCHEME)) continue;
+        const location = new URL(url.slice(GEOPACKAGE_SCHEME.length), pageUrl()).href;
+        const key = `${location}\u0000${table.toLowerCase()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const { tiles } = await open(location, headers).tiles;
+        const featureTable = tiles.tables.find((t) => t.tableName.toLowerCase() === table.toLowerCase());
+        if (!featureTable) continue;
+        const hits = await featureTable.featuresAt(longitude, latitude, zoom, tolerancePx, signal);
+        const top = hits[hits.length - 1];
+        if (top) return { sourceLayer: featureTable.tableName, id: top.id, properties: top.properties };
+    }
+    return null;
 }
