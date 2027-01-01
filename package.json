@@ -1,6 +1,6 @@
 {
   "name": "@mapconductor/js-vectortile",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Framework-independent half of MapConductor vectortile: the vector-style rasteriser, the Rust renderer (vendor/) and what VectorTileLayer needs (shared by react-vectortile and vue-vectortile)",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
